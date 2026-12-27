@@ -12,7 +12,7 @@ requires-python = ">=3.12"
 dependencies = ["numpy", "tqdm"]
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-xdist", "pytest-cov", "black", "pylint"]
+dev = ["pytest", "pytest-xdist", "pytest-cov", "black", "pylint", "pysayme>=0.15"]
 
 [project.scripts]
 pocketrechip = "pocketrechip.cli:main"
@@ -31,3 +31,9 @@ py-version = "3.12"
 
 [tool.pylint."messages control"]
 disable = ["too-many-instance-attributes", "too-many-locals", "too-few-public-methods"]
+
+[tool.pysayme]
+roots = ["src", "tests"]
+strict-roots = true
+strict-reasons = true
+vectorize = true
