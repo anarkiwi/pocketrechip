@@ -138,13 +138,17 @@ class FakeNand:
             e += 1
         return True
 
+    def _eraseblock(self, e: int, read_page) -> bytes:
+        """Eraseblock e, each of its pages read by read_page."""
+        return b"".join(map(read_page, range(e * self.pages, (e + 1) * self.pages)))
+
     def ecc_eraseblock(self, e: int) -> bytes:
         """Corrected data of eraseblock e."""
-        return b"".join(self.ecc_page(e * self.pages + i) for i in range(self.pages))
+        return self._eraseblock(e, self.ecc_page)
 
     def raw_eraseblock(self, e: int) -> bytes:
         """Raw eraseblock e."""
-        return b"".join(self.raw_page(e * self.pages + i) for i in range(self.pages))
+        return self._eraseblock(e, self.raw_page)
 
     def read(self, off: int, size: int, limit: int) -> tuple[bytes, bool]:
         """nand_read_skip_bad: data and success, skipping bad blocks up to limit."""
@@ -205,7 +209,7 @@ class FakeDevice:
 
     @staticmethod
     def _sunxi_nand_image_builder(args):
-        """Boot0 image: one page per 1 KiB of input, data then 0xff padding."""
+        """Boot0 image: one page per kibibyte of input, data then 0xff padding."""
         page = int(args[args.index("-p") + 1]) + int(args[args.index("-o") + 1])
         assert args[:2] == ["-c", "64/1024"] and "-b" in args and "-s" in args
         assert args[args.index("-u") + 1] == str(BOOT0_USABLE)
