@@ -82,3 +82,12 @@ jobs:
         with:
           name: qemu-smoke
           path: cache/qemu-smoke
+  ci:
+    if: always()
+    needs: [test, docker, qemu-smoke]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
