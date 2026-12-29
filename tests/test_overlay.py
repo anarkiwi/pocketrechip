@@ -169,6 +169,25 @@ def test_replaces_dir_with_file_and_file_with_dir(tmp_path):
     assert (root / "d").is_dir() and (root / "f").read_text() == "new"
 
 
+def test_pocketchip_load_returns_keymap_status(tmp_path):
+    root = fake_root(tmp_path)
+    O.apply(REPO, root, os.getuid(), os.getgid())
+    keymap = tmp_path / "setxkbmap"
+    keymap.write_text('#!/bin/sh\necho "$DISPLAY" "$#" "$@"\nexit 42\n')
+    keymap.chmod(0o755)
+    result = subprocess.run(
+        [root / "usr/sbin/pocketchip-load"],
+        env={"PATH": str(tmp_path)},
+        capture_output=True,
+        text=True,
+        timeout=5,
+        check=False,
+    )
+    assert result.stdout == ":0 1 pocketchip\n"
+    assert result.stderr == ""
+    assert result.returncode == 42
+
+
 def test_default_overlay(monkeypatch, tmp_path):
     monkeypatch.setenv("POCKETRECHIP_OVERLAY", str(tmp_path))
     assert O.default() == tmp_path
