@@ -32,6 +32,7 @@ def tree(tmp_path, age_ns=0):
     """Release-like root: NeedsUpdate units, their outputs age_ns newer than /usr."""
     root = tmp_path / "root"
     (root / LIB).mkdir(parents=True)
+    (root / "usr/sbin").mkdir()
     (root / "etc/systemd/system").mkdir(parents=True)
     (root / "var").mkdir()
     for name, cond in UNITS.items():
