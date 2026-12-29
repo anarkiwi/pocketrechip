@@ -13,7 +13,7 @@ if pgrep -xu chip x64 >/dev/null; then
     echo 'VICE already running' >&2
     exit 1
 fi
-display=(sudo -u chip env DISPLAY=:0 LC_ALL=C "XDG_RUNTIME_DIR=/run/user/$(id -u chip)")
+display=(sudo -u chip env POCKETCHIP_VICE_STATS=1 DISPLAY=:0 LC_ALL=C "XDG_RUNTIME_DIR=/run/user/$(id -u chip)")
 state=$("${display[@]}" xset q)
 read -r saver cycle < <(awk '/timeout:/ {print $2, $4}' <<< "$state")
 monitor=$(awk '/Monitor is/ {print tolower($3)}' <<< "$state")
@@ -51,7 +51,7 @@ start="" end="" status=0 log=""
         case $line in
             *'Main CPU: starting'*) read -r start _ < /proc/uptime ;;
             *'cycle limit reached.'*) read -r end _ < /proc/uptime ;;
-            Sound:*) echo "$line" >&2 ;;
+            Sound:*|"VICE stats:"*) echo "$line" >&2 ;;
         esac
         log+="$line"$'\n'
     done || status=$?
@@ -63,5 +63,5 @@ awk -v cycles="$cycles" -v start="$start" -v end="$end" '
     BEGIN {
         seconds = end - start
         if (seconds <= 0) exit 1
-        printf "cycles=%s seconds=%.2f PAL_speed=%.2f%%\n", cycles, seconds, 100 * cycles / (985248 * seconds)
+        printf "cycles=%s seconds=%.2f overall_PAL_speed=%.2f%%\n", cycles, seconds, 100 * cycles / (985248 * seconds)
     }'
