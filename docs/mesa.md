@@ -56,3 +56,32 @@ x64 -default +sound -VICIIvsync +VICIIdsize -VICIIfilter 0 -limitcycles 10000000
 These are single-run process memory snapshots. The candidate files were
 backed by tmpfs. System-wide free memory, flash savings, audio performance
 and long-session stability need separate tests with installed packages.
+
+## Repeated VICE launches
+
+Use an idle PocketCHIP desktop with the device's own C64 ROMs and
+`pocketchip-configs` 1.2 or later. Start a fresh X session after updating.
+
+```sh
+ssh pocketchip sudo -n bash -s -- 5 < tools/mesa/windows.sh
+ssh pocketchip2 sudo -n bash -s -- 5 -fullscreen < tools/mesa/windows.sh
+```
+
+The script uses the window manager's GLib resource overlays, launches
+`x64` with sound off and records memory at baseline and after each exit.
+`wm_shmem` is Awesome's proportional share of shared memory.
+`unevictable` covers the whole system, including pinned GPU buffers.
+It overlaps with `shmem` and cannot be added to it.
+
+VICE 3.9 supplies a 1024×1024 C64 icon via GTK. Awesome can copy its
+WM_HINTS pixmap even when the client has no `_NET_WM_ICON`. The
+[session hook](https://github.com/anarkiwi/pocketchip-configs/pull/2)
+selects VICE's own 48×48 icons using GLib resource overlays. For manual
+launches outside Xsession, source
+`/etc/X11/Xsession.d/55pocketchip-vice-icons` as the desktop user first.
+
+With stock icons, five launches on each board added 20 MiB of shared
+memory to Awesome and left about 208 MiB unevictable system-wide.
+With just the C64 icon substituted, Awesome's shared PSS stayed at
+12 KiB and unevictable memory stayed below 17 MiB during 12 launches
+per board. These measurements cover the VICE workload only.
