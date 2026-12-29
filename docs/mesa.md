@@ -1,17 +1,16 @@
-# PocketCHIP Mesa trial
+# PocketCHIP Mesa
 
-Build five matching armhf runtime packages from Debian trixie's Mesa source
-on an amd64 Docker host. The build keeps Lima, KMSRO and softpipe. It excludes
-LLVM and Vulkan. These packages are for a local experiment on the PocketCHIP.
+The [x-chip-deb-repo Mesa component](https://github.com/anarkiwi/x-chip-deb-repo/blob/master/docs/mesa.md)
+provides matching armhf runtime packages for Lima, KMSRO and softpipe.
+Use the sibling repository for builds and installation. The standard image
+continues to use Debian Mesa.
+
+Check the active renderer, loaded Gallium library, Xorg memory and LLVM
+mappings over SSH with passwordless sudo on the PocketCHIP.
 
 ```sh
-docker build --pull --no-cache --output type=local,dest=cache/mesa-trial tools/mesa
 ssh pocketchip sudo -n sh -s < tools/mesa/inspect.sh
 ```
-
-Use a fresh output directory for each build. The Docker build checks Debian
-symbols, runtime dependencies and the Lima, sun4i-drm and software driver
-entry points. Cross compilation skips Mesa's own runtime tests.
 
 ## Try a client without installing packages
 
