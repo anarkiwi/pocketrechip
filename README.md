@@ -47,6 +47,8 @@ PocketCHIP on its USB, Docker, and this repo at the same path (a shared filesyst
 
 ## Diagnostics and development
 
+See [Mesa diagnostics](docs/mesa.md) for the optional PocketCHIP graphics packages.
+
 `tools/run.sh [--host HOST] COMMAND [ARGS]` runs any command in the Docker image, with
 `cache/` mounted at `/cache`:
 

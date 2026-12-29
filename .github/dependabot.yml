@@ -9,6 +9,6 @@ updates:
     schedule:
       interval: weekly
   - package-ecosystem: docker
-    directories: ["/", "/tools/mesa"]
+    directory: /
     schedule:
       interval: weekly
